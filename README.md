@@ -1,21 +1,123 @@
+<div align="center">
+
+<img src="extension/icons/icon-128.png" width="88" height="88" alt="Global Speed for Safari" />
+
 # Global Speed for Safari
 
-A Safari-native (WebKit / MV3) 1:1 re-implementation of **Global Speed**, packaged as an Apple Silicon native macOS Safari Web Extension app.
+**为 macOS Safari 打造的 1:1 全能视频 / 音频倍速控制插件**
 
-## Features
-- **Global & Per-Tab Pinned Speed (`0.07x` – `16.0x`)**: 3×4 preset grid, wheel micro-adjustment, anti-reset speed lock (`ratechange` / `loadedmetadata` / `play` guards), live toolbar badge.
-- **Safari / WebKit Native Engine**: Shadow DOM + iframe discovery (`all_frames: true`), `webkitPreservesPitch`, Safari native PiP (`webkitSetPresentationMode`), lazy WebAudio graph (avoids Safari CORS silence when volume ≤ 100% and EQ/mono are off).
-- **Media & A-B Repeat**: Play/Pause, `±5s` seek, `±1 frame` step, Loop, PNG screenshot, A-B loop repeat.
-- **Video FX & Audio Boost**: Brightness/contrast/saturation/grayscale/invert/scale/rotate/flip; 0%–400% gain boost, 3-band EQ, stereo pan, mono downmix.
-- **Domain Rules & Classic Shortcuts**: Per-domain automatic speed rules + `A`/`S`/`D`/`Z`/`X`/`,`/`.`/`P` with Apple frosted HUD (auto-disabled inside text inputs).
+告别 Safari 看网课调不了高倍速、切集被重置回 `1.0x`、缺少画中画与声音放大的烦恼。  
+100% 开源免费 · 零广告 · 零会员 · 专为 Apple Silicon 与 WebKit 内核深度适配
 
-## Enable in Safari (Locally Signed Build)
-1. Launch `~/Applications/Global Speed for Safari.app` once so macOS registers the extension.
-2. In **Safari → Settings → Advanced**, check **Show features for web developers**.
-3. In Safari's menu bar: **Develop → Allow Unsigned Extensions** (needed once per Safari session when not signed with a paid Apple Developer ID; or open `xcode-proj/Global Speed for Safari/Global Speed for Safari.xcodeproj` in Xcode and select your personal Apple ID Team to sign permanently).
-4. In **Safari → Settings → Extensions**, enable **Global Speed for Safari** and grant **Always Allow on Every Website**.
+![macOS](https://img.shields.io/badge/macOS-Apple%20Silicon%20%7C%20Intel-0071e3?style=flat-square)
+![Safari](https://img.shields.io/badge/Safari-Web%20Extension%20MV3-0a84ff?style=flat-square)
+![License](https://img.shields.io/badge/License-MIT-1d8f4e?style=flat-square)
 
-## Development & Tests
+</div>
+
+---
+
+## 为什么做这个插件？
+
+很多从 Chrome 转到 Safari 的朋友最怀念的扩展就是 **Global Speed**——它不仅能给几乎所有网页视频和音频自由调速，还能一键画中画、A-B 区间复读、放大音量、给画面加滤镜。
+
+但在 macOS 上，很多移植过来的插件经常在 Safari 里水土不服（比如跨域视频一挂载就静音、B 站/网课切一集就被重置回原速、或者收费订阅）。**Global Speed for Safari** 按照 Safari / WebKit 内核重新实现，把你最常用的功能一次性做齐，装上即用。
+
+---
+
+## 你能用它做什么？
+
+### 1. 自由掌控全局或单标签页倍速（`0.07x` ~ `16.0x`）
+- **经典 3×4 倍速面板**：`0.25` / `0.5` / `0.75` / `0.9` / `1.0` / `1.1` / `1.25` / `1.5` / `1.75` / `2.0` / `2.5` / `3.0` 一点即达，也支持直接输入任意小数或用鼠标滚轮微调。
+- **全局同步 + 📌 单标签页钉住**：默认所有标签页共享同一倍速；点一下顶部的 **📌**，即可让当前标签页使用独立倍速（比如一边 2.0x 刷网课，一边 1.0x 听播客，互不干扰）。
+- **工具栏实时角标**：不用点开弹窗，看一眼 Safari 工具栏图标就知道当前是 `1.5`、`2.0` 还是 `OFF`。
+- **强力防反跳锁**：针对 B 站、YouTube 和各类网课平台在切集、拖动进度条后把倍速强行重置回 `1.0x` 的行为，自动守卫并保持你设定的速度。
+
+### 2. 看片 & 学习神器：媒体控制与 A-B 复读
+- **一键原生画中画（PiP）**：优先调用 Safari 原生画中画接口，边记笔记边悬浮看课。
+- **A-B 区间复读**：学外语听写、练听力、扒吉他谱时，点 **「设 A 点」** 和 **「设 B 点」** 即可在该片段无限自动循环。
+- **逐帧微调 & 一键截图**：暂停时支持前后精确移动 1 帧，还支持把当前视频画面直接保存为 PNG 图片。
+- **单曲/单集循环**：一键让任意网页视频自动循环播放。
+
+### 3. 画面滤镜 & 自由旋转（FX）
+- 觉得暗场景看不清、手机竖拍视频歪了、或者看舞蹈/镜像教程需要翻转？
+- 直接在「滤镜」面板实时调节 **亮度、对比度、饱和度、灰度、反色、画面缩放**，支持一键 **90° 旋转、水平镜像、垂直翻转**，全部走硬件加速，只作用于视频本身，不影响网页其他区域。
+
+### 4. 音频放大 & 3 段均衡器（Audio）
+- **最高 400% 音量放大**：拯救声音小到听不见的录屏网课和老电影。
+- **变速不变调**：原生适配 WebKit `webkitPreservesPitch`，2 倍速依然听得清清楚楚、不发尖。
+- **3 段 EQ + 单声道 + 声道平衡**：可拉高「人声中频」让人声更清晰，或开启「强制单声道」拯救只有单边耳朵有声音的视频。
+- **专为 Safari 设计的防静音机制**：在常规 0%–100% 音量下不强行接入 Web Audio，彻底避免 Safari 跨域视频无声的问题。
+
+### 5. 网站自动记住倍速（Rules）
+- 在「规则 & 快捷键」里一键 **「记住此站」**，例如给 `bilibili.com` 设 `1.5x`、给 `youtube.com` 设 `1.25x`，以后每次打开对应网站自动生效，彻底省去反复调节。
+
+---
+
+## 顺手的快捷键（支持左上角毛玻璃 HUD 提示）
+
+无需打开弹窗，看视频时单手就能盲操（光标在搜索框、评论区打字时**自动屏蔽**，绝不误触）：
+
+| 快捷键 | 功能 | 适用场景 |
+| :---: | :--- | :--- |
+| **`A`** | 减速 `-0.1x` | 遇到难点放慢一点 |
+| **`S`** | 加速 `+0.1x` | 跳过废话提速看 |
+| **`D`** | 在 `1.0x` 与上次倍速间一键切换 | 临时听清一句话再切回高倍速 |
+| **`Z`** / **`X`** | 快退 5 秒 / 快进 5 秒 | 没听清立刻倒回去重听 |
+| **`,`** / **`.`** | 暂停时逐帧后退 / 逐帧前进 | 精准截屏或看清一闪而过的板书 |
+| **`P`** | 开启 / 退出画中画 | 切去记笔记、写代码 |
+
+---
+
+## 适用网站
+
+支持绝大多数使用 HTML5 `<video>` / `<audio>` 的网站，包括内嵌播放器与 Shadow DOM 页面：
+
+- **视频平台**：YouTube、Bilibili、西瓜视频、腾讯视频、爱奇艺、Netflix、Twitch、Vimeo
+- **学习与网课**：Coursera、edX、中国大学 MOOC、学堂在线、Udemy、各类高校课程回放
+- **音频与播客**：小宇宙网页版、Spotify 网页版、喜马拉雅网页版、各类网页录音与有声书
+
+---
+
+## 怎么安装并启用？（免费 Apple ID 即可，无需 \$99 开发者账号）
+
+因为苹果要求 macOS 上的 Safari 扩展必须通过本地 App 容器加载，你可以用系统自带的免费 Xcode 在 **1 分钟内**完成本地签名安装（**完全免费，用你平时下载 App 的普通 Apple ID 即可**）：
+
+### 第一步：下载并打开工程
 ```bash
-node --test tests/core.test.mjs
+git clone https://github.com/pitchIT12138/safari-global-speed.git
+open "safari-global-speed/xcode-proj/Global Speed for Safari/Global Speed for Safari.xcodeproj"
 ```
+
+### 第二步：用你的免费 Apple ID 签名并运行
+1. 打开 Xcode 左上角菜单 **Xcode → Settings…（设置）→ Accounts（账户）**，点左下角 **`+`** 登录你的普通 Apple ID；
+2. 关掉设置窗口，点左侧最顶部的蓝色项目图标 **`Global Speed for Safari`**；
+3. 在中间 **TARGETS** 里分别点选 `Global Speed for Safari` 和 `Global Speed for Safari Extension`，切到 **Signing & Capabilities**，把 **Team** 选为你自己的 `Personal Team`（并把 Bundle Identifier 前缀改成你自己的唯一标识）；
+4. 按 **`⌘ + R`** 运行一次，看到应用窗口弹出即编译注册完成！
+
+### 第三步：在 Safari 中打开开关
+1. 打开 **Safari → 设置（`⌘,`）→ 扩展**；
+2. 勾选 **「Global Speed for Safari」**；
+3. 将网站权限设置为 **「在所有网站上始终允许」**，现在打开任意视频网站即可开始使用！
+
+---
+
+## 常见问题（FAQ）
+
+**Q：必须花钱买苹果开发者账号才能用吗？**  
+A：不需要！用你自己的免费 Apple ID 在 Xcode 里签名一次即可在自己的 Mac 上使用。如果暂时不想登 Xcode，也可以在 Safari 打开「设置 → 高级 → 显示网页开发者功能」，再点顶部「开发 → 允许未签名的扩展」直接体验。
+
+**Q：会收集我的浏览记录或视频数据吗？**  
+A：完全不会。所有倍速、预设、滤镜、网站规则都**仅保存在你本机 Safari 的本地存储中**，扩展不连接任何第三方服务器，也没有任何统计埋点或广告。
+
+**Q：在评论区、搜索框里打字按到 A / S / D 会不会误调倍速？**  
+A：不会。插件会自动识别输入框、文本框和富文本编辑区，打字时所有快捷键自动静默；你也可以在弹窗「规则 & 快捷键」里一键关闭快捷键或关闭左上角 HUD 浮窗。
+
+**Q：为什么有些视频把音量拉超过 100% 后没有声音？**  
+A：这是 Safari 的跨域媒体安全限制（CORS）。只有当音量超过 100% 或开启 EQ/单声道时插件才会启用 Web Audio；如果某个站点限制跨域音频处理，只需在「音频」面板点一下 **「重置」** 回到 100% 原生音量即可立刻恢复声音。
+
+---
+
+## 开源协议
+
+本项目基于 [MIT License](LICENSE) 开源，欢迎自由使用、修改与分享。
