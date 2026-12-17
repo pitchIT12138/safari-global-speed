@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Global Speed for Safari</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div class="app">
+    <!-- Top bar: Power, Pin to Tab, Domain Rule status, Theme -->
+    <header class="header">
+      <div class="header-left">
+        <button id="powerBtn" class="icon-btn power on" title="启用 / 暂停 Global Speed">⏻</button>
+        <button id="pinBtn" class="icon-btn" title="钉住到当前标签页（独立倍速）">📌</button>
+        <span id="scopeBadge" class="scope-badge">全局</span>
+      </div>
+      <div class="header-right">
+        <button id="resetSpeedBtn" class="mini-btn" title="恢复 1.0x">1.0x</button>
+        <button id="themeBtn" class="icon-btn" title="切换明暗主题">◐</button>
+      </div>
+    </header>
+
+    <!-- Primary Speed Control (Global Speed signature section) -->
+    <section class="speed-panel">
+      <div class="speed-row">
+        <button id="decBtn" class="step-btn" title="减速 -0.1x">−</button>
+        <div class="speed-display-wrap">
+          <input id="speedInput" class="speed-input" type="number" step="0.05" min="0.07" max="16" value="1.0" />
+          <span class="speed-unit">×</span>
+        </div>
+        <button id="incBtn" class="step-btn" title="加速 +0.1x">+</button>
+      </div>
+
+      <!-- 3x4 Speed Presets Grid -->
+      <div id="presetGrid" class="preset-grid"></div>
+    </section>
+
+    <!-- Mode Tabs (Media / FX / Audio / Rules) -->
+    <nav class="tabs">
+      <button class="tab active" data-tab="media">媒体</button>
+      <button class="tab" data-tab="fx">滤镜</button>
+      <button class="tab" data-tab="audio">音频</button>
+      <button class="tab" data-tab="rules">规则 &amp; 快捷键</button>
+    </nav>
+
+    <!-- Tab 1: Media Control + A-B Repeat -->
+    <section class="tab-panel active" id="tab-media">
+      <div id="mediaStatus" class="media-status">正在检测当前标签页媒体…</div>
+      <div class="cmd-grid">
+        <button class="cmd-btn" data-cmd="togglePlay">⏯ 播放/暂停</button>
+        <button class="cmd-btn" data-cmd="pip">⧉ 画中画</button>
+        <button class="cmd-btn" data-cmd="seek" data-delta="-5">⏪ -5秒</button>
+        <button class="cmd-btn" data-cmd="seek" data-delta="5">⏩ +5秒</button>
+        <button class="cmd-btn" data-cmd="frame" data-dir="-1">◀ -1帧</button>
+        <button class="cmd-btn" data-cmd="frame" data-dir="1">▶ +1帧</button>
+        <button class="cmd-btn" data-cmd="toggleLoop">🔁 循环</button>
+        <button class="cmd-btn" data-cmd="screenshot">📷 截图</button>
+      </div>
+      <div class="ab-box">
+        <span class="ab-label">A-B 区间复读</span>
+        <div class="ab-btns">
+          <button class="mini-btn" data-cmd="abSetA">设 A 点</button>
+          <button class="mini-btn" data-cmd="abSetB">设 B 点</button>
+          <button class="mini-btn" data-cmd="abClear">清除</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 2: Video FX Filters & Transform -->
+    <section class="tab-panel" id="tab-fx">
+      <div class="row-between">
+        <label class="switch-label">
+          <input id="fxEnabled" type="checkbox" /> 启用视频滤镜与画面变换
+        </label>
+        <button id="fxResetBtn" class="mini-btn">重置</button>
+      </div>
+      <div class="sliders">
+        <label class="slider-row"><span>亮度</span><input type="range" id="fxBrightness" min="20" max="200" value="100" /><b id="valBrightness">100%</b></label>
+        <label class="slider-row"><span>对比度</span><input type="range" id="fxContrast" min="20" max="200" value="100" /><b id="valContrast">100%</b></label>
+        <label class="slider-row"><span>饱和度</span><input type="range" id="fxSaturate" min="0" max="250" value="100" /><b id="valSaturate">100%</b></label>
+        <label class="slider-row"><span>灰度</span><input type="range" id="fxGrayscale" min="0" max="100" value="0" /><b id="valGrayscale">0%</b></label>
+        <label class="slider-row"><span>反色</span><input type="range" id="fxInvert" min="0" max="100" value="0" /><b id="valInvert">0%</b></label>
+        <label class="slider-row"><span>缩放</span><input type="range" id="fxScale" min="50" max="200" value="100" /><b id="valScale">100%</b></label>
+      </div>
+      <div class="fx-actions">
+        <button id="fxRotateBtn" class="mini-btn">↻ 旋转 90°</button>
+        <button id="fxFlipXBtn" class="mini-btn">⇄ 水平镜像</button>
+        <button id="fxFlipYBtn" class="mini-btn">⇅ 垂直翻转</button>
+      </div>
+    </section>
+
+    <!-- Tab 3: Audio Boost, Pitch & 3-Band EQ -->
+    <section class="tab-panel" id="tab-audio">
+      <div class="row-between">
+        <label class="switch-label">
+          <input id="audioPitch" type="checkbox" checked /> 变速不变调（WebKit 原生）
+        </label>
+        <button id="audioResetBtn" class="mini-btn">重置</button>
+      </div>
+      <div class="sliders">
+        <label class="slider-row"><span>音量放大</span><input type="range" id="audioVolume" min="0" max="400" value="100" /><b id="valVolume">100%</b></label>
+        <label class="slider-row"><span>低音</span><input type="range" id="audioBass" min="-15" max="15" value="0" /><b id="valBass">0 dB</b></label>
+        <label class="slider-row"><span>人声中频</span><input type="range" id="audioMid" min="-15" max="15" value="0" /><b id="valMid">0 dB</b></label>
+        <label class="slider-row"><span>高音</span><input type="range" id="audioTreble" min="-15" max="15" value="0" /><b id="valTreble">0 dB</b></label>
+        <label class="slider-row"><span>声道平衡</span><input type="range" id="audioPan" min="-100" max="100" value="0" /><b id="valPan">中</b></label>
+      </div>
+      <label class="switch-label" style="margin-top:6px;">
+        <input id="audioMono" type="checkbox" /> 强制单声道输出（Mono）
+      </label>
+      <p class="hint">仅当音量 &gt; 100% 或开启 EQ/单声道时才挂载 Web Audio，避免触发 Safari 跨域静音。</p>
+    </section>
+
+    <!-- Tab 4: URL Rules & Shortcuts -->
+    <section class="tab-panel" id="tab-rules">
+      <div class="row-between" style="margin-bottom:8px;">
+        <label class="switch-label"><input id="shortcutsToggle" type="checkbox" checked /> 快捷键</label>
+        <label class="switch-label"><input id="hudToggle" type="checkbox" checked /> 左上角 HUD 浮窗</label>
+      </div>
+
+      <div class="rule-add">
+        <input id="ruleHost" type="text" placeholder="域名如 bilibili.com" />
+        <input id="ruleSpeed" type="number" step="0.05" min="0.07" max="16" value="1.5" style="width:66px;" />
+        <button id="addRuleBtn" class="mini-btn primary">记住此站</button>
+      </div>
+      <div id="rulesList" class="rules-list"></div>
+
+      <div class="shortcuts-help">
+        <div><kbd>A</kbd>/<kbd>S</kbd> 减/加速　<kbd>D</kbd> 切换原速　<kbd>Z</kbd>/<kbd>X</kbd> ±5秒</div>
+        <div><kbd>,</kbd>/<kbd>.</kbd> 逐帧　<kbd>P</kbd> 画中画（输入框内自动屏蔽）</div>
+      </div>
+    </section>
+  </div>
+  <script src="core.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
